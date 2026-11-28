@@ -41,5 +41,10 @@ spec:
               mountPath: {{ .Values.volume.mountPath }}
       volumes:
         - name: tmp-volume
+          {{- if .Values.pvc.enabled }}
           persistentVolumeClaim:
             claimName: {{ .Values.pvc.name }}
+          {{- else }}
+          emptyDir:
+            sizeLimit: {{ .Values.volume.sizeLimit }}
+          {{- end }}

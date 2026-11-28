@@ -15,13 +15,14 @@ This Helm chart installs WebShell in a Kubernetes cluster. It renders a Deployme
 | `pvc.enabled` / `pvc.size` | Create the PersistentVolumeClaim and its size | `true` / `100Mi` |
 | `pvc.storageClassName` | Storage class of the claim, empty means the cluster default | `""` |
 | `volume.mountPath` | Mount path of the volume in the container | `/tmp` |
+| `volume.sizeLimit` | Size limit of the `emptyDir` used with `pvc.enabled: false` | `100Mi` |
 | `istio.gatewayName` / `istio.gatewayNamespace` | Name of the Gateway and namespace of the TLS secret | `webshell-gw` / `istio-ingress` |
 | `istio.hosts` | Hostnames for Gateway and VirtualService | `webshell.tp.lan`, `webshell.gmk.lan` |
 | `istio.tls.secretName` | Name of the TLS secret for Certificate and Gateway | `webshell-tls` |
 | `certManager.enabled` | Create the cert-manager Certificate and enable HTTPS at the gateway | `true` |
 | `certManager.issuerRef` | Issuer of the Certificate | `ClusterIssuer` `local-ca-issuer` |
 
-The container runs as UID 185 with a read-only root filesystem, so `/tmp` is the only writable path. The Deployment always mounts the claim `pvc.name`. With `pvc.enabled: false` the claim has to exist already.
+The container runs as UID 185 with a read-only root filesystem, so `/tmp` is the only writable path. With `pvc.enabled: true` the Deployment mounts the claim `pvc.name`. With `pvc.enabled: false` it mounts an `emptyDir` instead, whose content is lost when the pod restarts.
 
 ## Install
 

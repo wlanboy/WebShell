@@ -35,6 +35,8 @@ pvc:
 
 volume:
   mountPath: /tmp
+  # Größe des emptyDir, das bei pvc.enabled: false statt des Claims gemountet wird
+  sizeLimit: "100Mi"
 
 istio:
   gatewayName: webshell-gw
