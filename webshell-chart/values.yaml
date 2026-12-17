@@ -19,6 +19,25 @@ resources:
     memory: 512Mi
 deploymentName: webshell
 
+# Probes auf /livez und /readyz am Haupt-Port (Actuator, add-additional-paths)
+probes:
+  startup:
+    periodSeconds: 2
+    failureThreshold: 15
+  liveness:
+    periodSeconds: 10
+    failureThreshold: 3
+  readiness:
+    periodSeconds: 5
+    failureThreshold: 3
+
+# terminationGracePeriodSeconds = preStopSeconds + appSeconds + bufferSeconds
+# appSeconds entspricht spring.lifecycle.timeout-per-shutdown-phase (Default 30s)
+shutdown:
+  preStopSeconds: 10
+  appSeconds: 30
+  bufferSeconds: 5
+
 service:
   name: webshell-svc
   type: ClusterIP

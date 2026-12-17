@@ -14,6 +14,7 @@ spec:
         sidecar.istio.io/inject: "true"
     spec:
       automountServiceAccountToken: false
+      terminationGracePeriodSeconds: {{ add .Values.shutdown.preStopSeconds .Values.shutdown.appSeconds .Values.shutdown.bufferSeconds }}
       securityContext:
         runAsUser: 185
         runAsNonRoot: true
@@ -28,7 +29,30 @@ spec:
             - name: JAVA_TOOL_OPTIONS
               value: {{ .Values.javaOpts | quote }}
           ports:
-            - containerPort: {{ .Values.service.targetPort }}
+            - name: http
+              containerPort: {{ .Values.service.targetPort }}
+          startupProbe:
+            httpGet:
+              path: /livez
+              port: http
+            periodSeconds: {{ .Values.probes.startup.periodSeconds }}
+            failureThreshold: {{ .Values.probes.startup.failureThreshold }}
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: http
+            periodSeconds: {{ .Values.probes.liveness.periodSeconds }}
+            failureThreshold: {{ .Values.probes.liveness.failureThreshold }}
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
+            failureThreshold: {{ .Values.probes.readiness.failureThreshold }}
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: {{ .Values.shutdown.preStopSeconds }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           securityContext:
