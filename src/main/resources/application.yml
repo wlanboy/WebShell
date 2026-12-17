@@ -19,6 +19,12 @@ server:
       max: 50
     max-connections: 512
     connection-idle-timeout: 15s
+management:
+  endpoint:
+    health:
+      probes:
+        # /livez und /readyz zusätzlich auf server.port, für die Kubernetes-Probes
+        add-additional-paths: true
 webshell:
   workdir: /tmp
   timeout: 30s

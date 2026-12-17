@@ -8,8 +8,11 @@ dependency-reduced-pom.xml
 buildNumber.properties
 .mvn/timing.properties
 
-# Avoid ignoring Maven wrapper jar file (.jar files are usually ignored)
-!/.mvn/wrapper/maven-wrapper.jar
+# IDE
+.classpath
+.project
 .factorypath
 .settings/
-.vscode/settings.json
+.vscode/
+.idea/
+*.iml
