@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <title>Web Shell Login</title>
@@ -15,7 +15,7 @@
 
   <div class="section-label">Login</div>
   <form id="login-form" action="/login" method="post">
-    <input type="hidden" id="csrf" name="_csrf" />
+    <input type="hidden" name="_csrf" />
     <div class="form-group">
       <label for="username">Username</label>
       <input type="text" id="username" name="username" autocomplete="username" />
@@ -27,12 +27,19 @@
     <input type="submit" value="Sign In" />
   </form>
 
-  <div id="error-box" class="alert" style="display:none">
+  <div id="error-box" class="alert" hidden>
     <strong>Error:</strong> Invalid username or password.
+  </div>
+  <div id="locked-box" class="alert" hidden>
+    <strong>Error:</strong> Too many failed logins. Try again in a few minutes.
+  </div>
+  <div id="logout-box" class="alert info" hidden>
+    You have been logged out.
   </div>
 
 </div>
 
+<script src="/csrf.js"></script>
 <script src="/login.js"></script>
 
 </body>

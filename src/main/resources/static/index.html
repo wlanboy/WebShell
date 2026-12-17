@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <title>WebShell</title>
@@ -9,11 +9,15 @@
 <div id="terminal">
   <div id="titlebar">
     <div class="dots">
-      <span class="dot" style="background:#ff5f57"></span>
-      <span class="dot" style="background:#febc2e"></span>
-      <span class="dot" style="background:#28c840"></span>
+      <span class="dot dot-red"></span>
+      <span class="dot dot-yellow"></span>
+      <span class="dot dot-green"></span>
     </div>
     <span id="title">webshell</span>
+    <form id="logout-form" action="/logout" method="post">
+      <input type="hidden" name="_csrf" />
+      <button type="submit">logout</button>
+    </form>
   </div>
   <div id="output"></div>
   <div id="prompt-line">
@@ -21,6 +25,7 @@
     <input id="cmd-input" type="text" autocomplete="off" spellcheck="false" autofocus />
   </div>
 </div>
+<script src="/csrf.js"></script>
 <script src="/shell.js"></script>
 </body>
 </html>

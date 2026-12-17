@@ -1,11 +1,9 @@
 document.addEventListener('DOMContentLoaded', function () {
-  if (window.location.search.includes('error')) {
-    document.getElementById('error-box').style.display = '';
+  const params = new URLSearchParams(window.location.search);
+  for (const name of ['error', 'locked', 'logout']) {
+    if (params.has(name)) {
+      document.getElementById(name + '-box').hidden = false;
+    }
   }
-
-  // Spring Security sets the CSRF token as cookie; a plain form post must send it as field.
-  document.getElementById('login-form').addEventListener('submit', function () {
-    const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/);
-    document.getElementById('csrf').value = match ? decodeURIComponent(match[1]) : '';
-  });
+  sendCsrfTokenWith(document.getElementById('login-form'));
 });

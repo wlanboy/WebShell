@@ -1,6 +1,7 @@
 package com.wlanboy.webshell.service;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -82,6 +83,8 @@ public class ShellService {
 			return new ProcessBuilder(args)
 				.directory(properties.workdir().toFile())
 				.redirectErrorStream(true)
+				// No input: programs reading stdin get EOF instead of waiting for the timeout.
+				.redirectInput(ProcessBuilder.Redirect.from(new File("/dev/null")))
 				.start();
 		} catch (IOException e) {
 			throw new CommandStartException(args.getFirst(), e);

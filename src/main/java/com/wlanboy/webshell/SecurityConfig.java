@@ -1,10 +1,13 @@
 package com.wlanboy.webshell;
 
 import java.io.IOException;
+import java.time.Clock;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.User;
@@ -13,6 +16,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AuthenticationFailureHandler;
+import org.springframework.security.web.authentication.ExceptionMappingAuthenticationFailureHandler;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfToken;
@@ -30,6 +35,10 @@ public class SecurityConfig {
 
 	private static final String ROLE_SHELL = "SHELL";
 
+	/** Everything comes from this host, no inline scripts or styles. */
+	private static final String CONTENT_SECURITY_POLICY = "default-src 'self'; object-src 'none'; "
+			+ "base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http
@@ -41,15 +50,30 @@ public class SecurityConfig {
 				.csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
 			.addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
 			.authorizeHttpRequests(requests -> requests
-				.requestMatchers("/login.html", "/style.css", "/login.js", "/shell.js").permitAll()
+				.requestMatchers("/login.html", "/style.css", "/csrf.js", "/login.js", "/shell.js").permitAll()
+				// Kubernetes probes (Actuator health groups on the main port)
+				.requestMatchers("/livez", "/readyz").permitAll()
 				.anyRequest().authenticated())
 			.formLogin(form -> form
 				.loginPage("/login.html")
 				.loginProcessingUrl("/login")
 				.defaultSuccessUrl("/", true)
-				.failureUrl("/login.html?error")
-				.permitAll());
+				.failureHandler(loginFailureHandler())
+				.permitAll())
+			.logout(logout -> logout
+				.logoutUrl("/logout")
+				.logoutSuccessUrl("/login.html?logout"))
+			.headers(headers -> headers
+				.contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY)));
 		return http.build();
+	}
+
+	/** A locked account gets its own message, everything else the generic one. */
+	private static AuthenticationFailureHandler loginFailureHandler() {
+		ExceptionMappingAuthenticationFailureHandler handler = new ExceptionMappingAuthenticationFailureHandler();
+		handler.setDefaultFailureUrl("/login.html?error");
+		handler.setExceptionMappings(Map.of(LockedException.class.getName(), "/login.html?locked"));
+		return handler;
 	}
 
 	@Bean
@@ -58,7 +82,7 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	InMemoryUserDetailsManager userDetailsService(
+	ThrottledUserDetailsService userDetailsService(
 			@Value("${userpassword}") String userPassword,
 			@Value("${testpassword}") String testPassword) {
 		UserDetails user = User.withUsername("user")
@@ -69,7 +93,8 @@ public class SecurityConfig {
 			.password(testPassword)
 			.roles(ROLE_SHELL)
 			.build();
-		return new InMemoryUserDetailsManager(user, test);
+		return new ThrottledUserDetailsService(new InMemoryUserDetailsManager(user, test),
+			new LoginThrottle(Clock.systemUTC()));
 	}
 
 	/**

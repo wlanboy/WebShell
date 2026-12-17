@@ -22,11 +22,6 @@ function appendOut(text, isError) {
   output.scrollTop = output.scrollHeight;
 }
 
-function csrfToken() {
-  const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/);
-  return match ? decodeURIComponent(match[1]) : '';
-}
-
 async function helpText() {
   let settings = 'Settings could not be loaded.';
   try {
@@ -122,3 +117,4 @@ input.addEventListener('keydown', async function (e) {
 });
 
 terminal.addEventListener('click', () => input.focus());
+sendCsrfTokenWith(document.getElementById('logout-form'));
