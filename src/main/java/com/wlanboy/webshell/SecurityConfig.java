@@ -51,6 +51,8 @@ public class SecurityConfig {
 			.addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
 			.authorizeHttpRequests(requests -> requests
 				.requestMatchers("/login.html", "/style.css", "/csrf.js", "/login.js", "/shell.js").permitAll()
+				// Browsers load the icon on the login page and ask for /favicon.ico on their own
+				.requestMatchers("/favicon.svg", "/favicon.ico").permitAll()
 				// Kubernetes probes (Actuator health groups on the main port)
 				.requestMatchers("/livez", "/readyz").permitAll()
 				.anyRequest().authenticated())

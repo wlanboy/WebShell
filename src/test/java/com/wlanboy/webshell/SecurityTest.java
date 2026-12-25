@@ -41,6 +41,16 @@ class SecurityTest {
 	}
 
 	@Test
+	void faviconIsPublic() throws Exception {
+		mvc.perform(get("/favicon.svg"))
+			.andExpect(status().isOk())
+			.andExpect(content().contentTypeCompatibleWith("image/svg+xml"));
+		mvc.perform(get("/favicon.ico"))
+			.andExpect(status().isMovedPermanently())
+			.andExpect(redirectedUrl("/favicon.svg"));
+	}
+
+	@Test
 	void probesArePublic() throws Exception {
 		mvc.perform(get("/livez")).andExpect(status().isOk());
 		mvc.perform(get("/readyz")).andExpect(status().isOk());
