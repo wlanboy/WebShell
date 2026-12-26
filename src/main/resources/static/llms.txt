@@ -1,0 +1,34 @@
+# WebShell
+
+> Browser-based terminal frontend that runs shell commands on the host or in the container where the Spring Boot application runs, behind a form login.
+
+WebShell gives quick access to a containerized environment, a dev machine or any host reachable via HTTP, without SSH client or VPN. Commands run without a shell (no pipes, redirects, variables or globs), get no input, run in the working directory (default `/tmp`) and merge stderr into stdout. With the default settings WebShell kills a command after 30 seconds or 1 MB of output, together with its child processes.
+
+Run it with Java 25 as `java -jar target/webshell-<version>.jar` or as container image `wlanboy/webshell`. The default port is 8001 (environment variable `PORT`). `application.yml` defines two users, `user` and `test`, with BCrypt password hashes. The environment variables `USERPASSWORD` and `TESTPASSWORD` override the hashes. Working directory, timeout and output limit come from `WEBSHELL_WORKDIR`, `WEBSHELL_TIMEOUT` and `WEBSHELL_MAX_OUTPUT`. After 5 failed logins in a row WebShell locks the account for 5 minutes.
+
+## API
+
+All endpoints on the application port (default 8001). Everything except the public paths requires a login with role `SHELL`; WebShell redirects anonymous requests to `/login.html`. `POST` requests need the CSRF token from the `XSRF-TOKEN` cookie, sent back as `X-XSRF-TOKEN` header or `_csrf` form field.
+
+- `GET /`: terminal UI (HTML).
+- `POST /execute`: form parameter `command`. Returns the output as `text/plain`. Status 200 on exit code 0, 422 on non-zero exit code, timeout, killed command or failed start, 400 on an empty or unparsable command line.
+- `GET /settings`: JSON `{"workdir", "timeoutSeconds", "maxOutputBytes"}`, shown by the built-in `help` command.
+- `POST /login`: form login with `username`, `password` and `_csrf`. Redirects to `/` on success, to `/login.html?error` on failure and to `/login.html?locked` for a locked account.
+- `POST /logout`: ends the session and redirects to `/login.html?logout`.
+
+Public paths, no login:
+
+- `GET /login.html`: login page; `/style.css`, `/csrf.js`, `/login.js` and `/shell.js` are its assets.
+- `GET /livez`, `GET /readyz`: liveness and readiness probes (Spring Boot Actuator health groups).
+- `GET /favicon.svg`: icon; `GET /favicon.ico` redirects to it with 301.
+- `GET /llms.txt`: this file (`text/plain`).
+
+## Docs
+
+- [README](https://github.com/wlanboy/WebShell/blob/main/README.md): features, users, build, run, Docker and command behavior
+- [Helm chart](https://github.com/wlanboy/WebShell/blob/main/webshell-chart/readme.md): Kubernetes deployment with Istio gateway, probes and volume for `/tmp`
+- [application.yml](https://github.com/wlanboy/WebShell/blob/main/src/main/resources/application.yml): port, timeouts, password hashes
+
+## Optional
+
+- [License](https://github.com/wlanboy/WebShell/blob/main/LICENSE)

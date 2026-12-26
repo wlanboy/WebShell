@@ -86,6 +86,8 @@ docker run --name webshell -d --read-only --tmpfs /tmp -p 9000:9000 -e PORT=9000
 
 `/livez` and `/readyz` answer without login and serve as health checks.
 
+`/llms.txt` also answers without login. It returns a short description of WebShell for LLMs following [llmstxt.org](https://llmstxt.org/), the source is [src/main/resources/static/llms.txt](src/main/resources/static/llms.txt).
+
 ## Behavior
 
 - Commands run without a shell: no pipes, redirects, variables or globs.

@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.startsWith;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +49,15 @@ class SecurityTest {
 		mvc.perform(get("/favicon.ico"))
 			.andExpect(status().isMovedPermanently())
 			.andExpect(redirectedUrl("/favicon.svg"));
+	}
+
+	@Test
+	void llmsTxtIsPublicPlainTextUtf8() throws Exception {
+		mvc.perform(get("/llms.txt"))
+			.andExpect(status().isOk())
+			.andExpect(header().string("Content-Type", "text/plain;charset=UTF-8"))
+			.andExpect(content().string(startsWith("# WebShell\n")))
+			.andExpect(content().string(containsString("POST /execute")));
 	}
 
 	@Test

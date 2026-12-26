@@ -55,6 +55,8 @@ public class SecurityConfig {
 				.requestMatchers("/favicon.svg", "/favicon.ico").permitAll()
 				// Kubernetes probes (Actuator health groups on the main port)
 				.requestMatchers("/livez", "/readyz").permitAll()
+				// Description for LLMs (llmstxt.org), contains nothing beyond the README
+				.requestMatchers("/llms.txt").permitAll()
 				.anyRequest().authenticated())
 			.formLogin(form -> form
 				.loginPage("/login.html")
