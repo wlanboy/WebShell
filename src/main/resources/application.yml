@@ -6,8 +6,20 @@ spring:
   threads:
     virtual:
       enabled: true
+  # Static files: the browser may store them but revalidates with the ETag before every use (304 instead of a
+  # reload). Last-Modified is off because all files in the jar carry the date 1980-02-01: after an update the
+  # browser would otherwise get a 304 and keep the old version. StaticResourceConfig sets the ETags.
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          no-cache: true
+        use-last-modified: false
 server:
   port: ${PORT:8001}
+  # gzip for HTML, CSS, JS, JSON and text from 2 KB (default list of MIME types, no text/event-stream)
+  compression:
+    enabled: true
   servlet:
     session:
       cookie:
